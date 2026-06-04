@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataFlow Studio — Premium Data Visualization Suite</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ── SIDEBAR NAVIGATION ── -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-glow"></div>
+                <i class="fa-solid fa-chart-line logo-icon"></i>
+                <span class="logo-text">DataFlow<span>Studio</span></span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="tab-dashboard" id="nav-btn-dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="tab-studio" id="nav-btn-studio">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Chart Studio</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="tab-seaborn" id="nav-btn-seaborn">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span>Advanced Plots</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="tab-storyteller" id="nav-btn-storyteller">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Data Storyteller</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="tab-portfolio" id="nav-btn-portfolio">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Portfolio Hub</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="intern-badge">
+                    <i class="fa-solid fa-award"></i>
+                    <div>
+                        <div class="badge-title">CodeAlpha Task 3</div>
+                        <div class="badge-subtitle">Intern Project</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── MAIN CONTENT AREA ── -->
+        <main class="main-content">
+            <!-- ── TOP BAR / HEADER ── -->
+            <header class="top-header">
+                <div class="header-info">
+                    <h1 class="header-title" id="page-title">Visual Analytics Dashboard</h1>
+                    <p class="header-subtitle" id="page-subtitle">Overview of the currently loaded dataset</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="sample-select-wrapper">
+                        <select id="select-sample-dataset" class="form-select">
+                            <option value="">-- Load Portfolio Dataset --</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="btn-trigger-upload">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload Data
+                    </button>
+                    <input type="file" id="file-uploader" accept=".csv,.xlsx,.xls,.json,.tsv" style="display: none;">
+                </div>
+            </header>
+
+            <!-- ── NOTIFICATION TOAST ── -->
+            <div id="toast" class="toast hidden"></div>
+
+            <!-- ── DROPZONE FOR DRAG & DROP ── -->
+            <div id="dropzone" class="dropzone-overlay hidden">
+                <div class="dropzone-content">
+                    <i class="fa-solid fa-file-csv upload-pulse-icon"></i>
+                    <h3>Drag & Drop Dataset Here</h3>
+                    <p>Supports CSV, TSV, Excel, or JSON formats</p>
+                </div>
+            </div>
+
+            <!-- ── CONTENT TABS ── -->
+            <div class="tab-viewport">
+                
+                <!-- ── TAB 1: DASHBOARD OVERVIEW ── -->
+                <section id="tab-dashboard" class="tab-panel active">
+                    <!-- Default state: No data -->
+                    <div class="empty-state" id="dashboard-empty-state">
+                        <div class="empty-icon-glow">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h2>No Data Loaded Yet</h2>
+                        <p>Upload your own spreadsheet or choose one of our curated sample datasets above to begin analyzing.</p>
+                        <div class="empty-actions">
+                            <button class="btn btn-primary" onclick="document.getElementById('file-uploader').click()">
+                                <i class="fa-solid fa-file-upload"></i> Choose File
+                            </button>
+                            <button class="btn btn-secondary" id="btn-load-demo-data">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Dataset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Populated state -->
+                    <div class="dashboard-grid hidden" id="dashboard-content">
+                        <!-- Key Stats Cards -->
+                        <div class="stats-row">
+                            <div class="card stat-card">
+                                <div class="stat-icon-wrapper blue">
+                                    <i class="fa-solid fa-file-lines"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <div class="stat-label">File Name</div>
+                                    <div class="stat-value" id="meta-filename">-</div>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon-wrapper purple">
+                                    <i class="fa-solid fa-table-rows"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <div class="stat-label">Total Rows</div>
+                                    <div class="stat-value" id="meta-rows">0</div>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon-wrapper emerald">
+                                    <i class="fa-solid fa-table-columns"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <div class="stat-label">Total Columns</div>
+                                    <div class="stat-value" id="meta-cols">0</div>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon-wrapper amber">
+                                    <i class="fa-solid fa-database"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <div class="stat-label">Memory Size</div>
+                                    <div class="stat-value" id="meta-size">0 KB</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columns Info & Quick Stats -->
+                        <div class="dashboard-split">
+                            <div class="card card-double-width">
+                                <div class="card-header">
+                                    <h3 class="card-title"><i class="fa-solid fa-list-check"></i> Column Specifications & Schema</h3>
+                                    <span class="card-subtitle">Detailed breakdown of variable types and missing data</span>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table" id="table-columns-schema">
+                                        <thead>
+                                            <tr>
+                                                <th>Column Name</th>
+                                                <th>Type</th>
+                                                <th>Distinct Count</th>
+                                                <th>Missing Values</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Data Cleaning Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title"><i class="fa-solid fa-soap"></i> Quick Data Cleaning</h3>
+                                    <span class="card-subtitle">Handle nulls or drop columns</span>
+                                </div>
+                                <div class="card-body">
+                                    <form id="form-clean-data">
+                                        <div class="form-group">
+                                            <label for="clean-select-column" class="form-label">Select Target Column</label>
+                                            <select id="clean-select-column" class="form-select" required>
+                                                <option value="">-- Choose Column --</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="clean-select-op" class="form-label">Cleaning Operation</label>
+                                            <select id="clean-select-op" class="form-select" required>
+                                                <option value="">-- Choose Action --</option>
+                                                <option value="fill_na">Impute / Fill Null Values</option>
+                                                <option value="drop_column">Drop Column</option>
+                                                <option value="drop_duplicates">Drop Duplicate Rows</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group hidden" id="group-clean-method">
+                                            <label for="clean-select-method" class="form-label">Imputation Method</label>
+                                            <select id="clean-select-method" class="form-select">
+                                                <option value="mean">Mean (Numerical Only)</option>
+                                                <option value="median">Median (Numerical Only)</option>
+                                                <option value="mode">Mode (Most Frequent)</option>
+                                                <option value="custom">Custom Constant Value</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group hidden" id="group-clean-value">
+                                            <label for="clean-input-value" class="form-label">Custom Value</label>
+                                            <input type="text" id="clean-input-value" class="form-input" placeholder="e.g. Unknown or 0">
+                                        </div>
+                                        <button type="submit" class="btn btn-gradient btn-full" id="btn-apply-cleaning">
+                                            <i class="fa-solid fa-circle-check"></i> Apply Operation
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── TAB 2: INTERACTIVE CHART STUDIO (TABLEAU STYLE) ── -->
+                <section id="tab-studio" class="tab-panel">
+                    <div class="studio-container" id="studio-content-wrapper">
+                        <!-- Left Panel: Controls -->
+                        <div class="studio-sidebar card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-sliders"></i> Visualization Options</h3>
+                                <span class="card-subtitle">Configure axes and chart options</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label" for="studio-chart-type">Chart Type</label>
+                                    <select id="studio-chart-type" class="form-select">
+                                        <option value="bar"><i class="fa-solid fa-chart-bar"></i> Bar Chart (Aggregated)</option>
+                                        <option value="line">Line Chart</option>
+                                        <option value="scatter">Scatter Plot</option>
+                                        <option value="pie">Pie Chart (Distribution)</option>
+                                        <option value="radar">Radar Chart</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="studio-select-x">X-Axis Column</label>
+                                    <select id="studio-select-x" class="form-select">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="studio-select-y">Y-Axis Column</label>
+                                    <select id="studio-select-y" class="form-select">
+                                        <option value="">-- None (Count Frequency) --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group hidden" id="studio-group-aggregate">
+                                    <label class="form-label" for="studio-select-agg">Aggregation Method</label>
+                                    <select id="studio-select-agg" class="form-select">
+                                        <option value="sum">Sum</option>
+                                        <option value="mean">Average (Mean)</option>
+                                        <option value="count">Record Count</option>
+                                        <option value="min">Minimum</option>
+                                        <option value="max">Maximum</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="studio-select-color">Color Theme Palette</label>
+                                    <select id="studio-select-color" class="form-select">
+                                        <option value="neon_blue">Midnight Neon Blue</option>
+                                        <option value="cyberpunk">Cyberpunk Hot Pink/Cyan</option>
+                                        <option value="emerald">Emerald Forest Greens</option>
+                                    </select>
+                                </div>
+
+                                <button class="btn btn-gradient btn-full" id="btn-studio-generate">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Update Chart
+                                </button>
+                                
+                                <button class="btn btn-secondary btn-full margin-top-sm" id="btn-studio-save-story">
+                                    <i class="fa-solid fa-bookmark"></i> Save to Storyteller
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Output Visualizer -->
+                        <div class="studio-canvas-area">
+                            <div class="card canvas-card">
+                                <div class="card-header flex-header">
+                                    <div>
+                                        <h3 class="card-title" id="studio-chart-title">Interactive Chart</h3>
+                                        <span class="card-subtitle" id="studio-chart-desc">Configure fields on the left to render the chart</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" id="btn-export-studio-png">
+                                        <i class="fa-solid fa-download"></i> Export PNG
+                                    </button>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="studio-chart-canvas"></canvas>
+                                </div>
+                            </div>
+                            
+                            <!-- Automated statistical insights -->
+                            <div class="card insights-card">
+                                <div class="card-header">
+                                    <h3 class="card-title"><i class="fa-solid fa-brain text-glow"></i> Automatic AI Data Insights</h3>
+                                </div>
+                                <div class="card-body" id="studio-insights-body">
+                                    <p class="insight-placeholder">No insights generated yet. Update the chart configuration to calculate insights.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── TAB 3: SEABORN ADVANCED PLOTS ── -->
+                <section id="tab-seaborn" class="tab-panel">
+                    <div class="seaborn-container">
+                        <!-- Sidebar: Parameters -->
+                        <div class="seaborn-sidebar card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fa-solid fa-palette"></i> Seaborn Studio</h3>
+                                <span class="card-subtitle">Render server-side statistical plots</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label" for="sns-plot-type">Advanced Plot Type</label>
+                                    <select id="sns-plot-type" class="form-select">
+                                        <option value="pairplot">Pair Plot Grid (Variable relationships)</option>
+                                        <option value="heatmap">Correlation Matrix Heatmap</option>
+                                        <option value="jointplot">Joint Marginal Distribution</option>
+                                        <option value="violin">Violin Plot (Distribution & Density)</option>
+                                        <option value="box">Box Plot (Quartiles & Outliers)</option>
+                                        <option value="scatter">Regressed Scatter Plot</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="sns-group-x">
+                                    <label class="form-label" for="sns-select-x">X Variable</label>
+                                    <select id="sns-select-x" class="form-select">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="sns-group-y">
+                                    <label class="form-label" for="sns-select-y">Y Variable</label>
+                                    <select id="sns-select-y" class="form-select">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="sns-group-hue">
+                                    <label class="form-label" for="sns-select-hue">Grouping Factor (Hue)</label>
+                                    <select id="sns-select-hue" class="form-select">
+                                        <option value="">-- None --</option>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="sns-select-palette">Seaborn Color Palette</label>
+                                    <select id="sns-select-palette" class="form-select">
+                                        <option value="cyberpunk">Cyberpunk Neon</option>
+                                        <option value="magma">Magma (Dark-Orange-Purple)</option>
+                                        <option value="viridis">Viridis (Purple-Green-Yellow)</option>
+                                        <option value="coolwarm">Coolwarm (Blue-Red)</option>
+                                    </select>
+                                </div>
+
+                                <button class="btn btn-gradient btn-full" id="btn-sns-generate">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Render Plot
+                                </button>
+                                
+                                <button class="btn btn-secondary btn-full margin-top-sm" id="btn-sns-save-story">
+                                    <i class="fa-solid fa-bookmark"></i> Save to Storyteller
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Output Frame -->
+                        <div class="seaborn-output-area">
+                            <div class="card output-card">
+                                <div class="card-header flex-header">
+                                    <div>
+                                        <h3 class="card-title">Rendered Seaborn Output</h3>
+                                        <span class="card-subtitle">Aggregated scientific figure compiled by python viz engine</span>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" id="btn-export-sns-png">
+                                        <i class="fa-solid fa-download"></i> Save Image
+                                    </button>
+                                </div>
+                                <div class="seaborn-image-container">
+                                    <div class="seaborn-spinner hidden" id="sns-loader">
+                                        <div class="spinner"></div>
+                                        <p>Running server calculations & rendering...</p>
+                                    </div>
+                                    <img id="sns-img-output" class="sns-img" alt="Advanced Plot Output" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><text x='15' y='55' fill='%23555' font-family='sans-serif' font-size='10'>Click 'Render Plot' to start</text></svg>">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── TAB 4: DATA STORYTELLER ── -->
+                <section id="tab-storyteller" class="tab-panel">
+                    <div class="storyteller-layout">
+                        <!-- Saved snapshots sidebar -->
+                        <div class="story-builder card">
+                            <div class="card-header flex-header">
+                                <div>
+                                    <h3 class="card-title">Story Elements</h3>
+                                    <span class="card-subtitle">Saved slides & annotations</span>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" id="btn-story-clear-all">
+                                    <i class="fa-solid fa-trash-can"></i> Clear All
+                                </button>
+                            </div>
+                            <div class="card-body scroll-vertical" id="story-snapshots-list">
+                                <!-- Saved elements show here -->
+                                <p class="element-placeholder">No story elements saved. Go to Chart Studio or Advanced Plots and click "Save to Storyteller" to add slides.</p>
+                            </div>
+                        </div>
+
+                        <!-- Storyboard Preview & Export -->
+                        <div class="storyboard-preview">
+                            <div class="card storyboard-card">
+                                <div class="card-header flex-header">
+                                    <div>
+                                        <h3 class="card-title">Compelled Data Story Board</h3>
+                                        <span class="card-subtitle">Review presentation layout before printing or exporting</span>
+                                    </div>
+                                    <button class="btn btn-primary" id="btn-story-export-pdf">
+                                        <i class="fa-solid fa-file-pdf"></i> Export Story Report
+                                    </button>
+                                </div>
+                                
+                                <div class="storyboard-slides-container" id="storyboard-slides-viewport">
+                                    <!-- Full slide elements for review/layout -->
+                                    <div class="slide-empty-state">
+                                        <i class="fa-solid fa-images"></i>
+                                        <h4>Your Storyboard is empty</h4>
+                                        <p>Compile saved visualizations together with custom findings. Supports rich text annotations to build evidence-driven reports.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── TAB 5: PORTFOLIO SHOWCASE ── -->
+                <section id="tab-portfolio" class="tab-panel">
+                    <div class="portfolio-container">
+                        <div class="portfolio-intro">
+                            <h2>Curated Portfolio Datasets</h2>
+                            <p>Explore preloaded analytical examples showing how raw variables can tell powerful visual stories. Select a dataset below to instantly populate your dashboard workspace.</p>
+                        </div>
+                        
+                        <div class="portfolio-grid">
+                            <!-- Card 1 -->
+                            <div class="card portfolio-card" data-sample="global_temperatures.csv">
+                                <div class="portfolio-tag hot">Climate Change</div>
+                                <div class="portfolio-banner climate">
+                                    <i class="fa-solid fa-temperature-three-quarters"></i>
+                                </div>
+                                <div class="portfolio-body">
+                                    <h3>Climate & CO2 Correlations</h3>
+                                    <p>Investigate global temperature anomalies, climbing carbon dioxide concentrations, and mean sea level rises from 2015 to 2024.</p>
+                                    <div class="portfolio-meta">
+                                        <span><i class="fa-solid fa-file-csv"></i> CSV Dataset</span>
+                                        <span><i class="fa-solid fa-chart-line"></i> Time Series</span>
+                                    </div>
+                                    <button class="btn btn-gradient btn-full btn-load-portfolio" data-filename="global_temperatures.csv">
+                                        Analyze Dataset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="card portfolio-card" data-sample="tech_stocks.csv">
+                                <div class="portfolio-tag blue">Financial Markets</div>
+                                <div class="portfolio-banner stocks">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </div>
+                                <div class="portfolio-body">
+                                    <h3>Big Tech Stock Market Rally</h3>
+                                    <p>Perform covariance and regression analyses on daily stock prices for AAPL, MSFT, GOOG, and TSLA with trade volume.</p>
+                                    <div class="portfolio-meta">
+                                        <span><i class="fa-solid fa-file-csv"></i> CSV Dataset</span>
+                                        <span><i class="fa-solid fa-dollar-sign"></i> Finance</span>
+                                    </div>
+                                    <button class="btn btn-gradient btn-full btn-load-portfolio" data-filename="tech_stocks.csv">
+                                        Analyze Dataset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="card portfolio-card" data-sample="retail_sales.csv">
+                                <div class="portfolio-tag green">E-Commerce</div>
+                                <div class="portfolio-banner sales">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                </div>
+                                <div class="portfolio-body">
+                                    <h3>Retail Sales & Profitability</h3>
+                                    <p>Slice corporate sales, profit margins, regional categories, and customer feedback surveys to reveal operational insights.</p>
+                                    <div class="portfolio-meta">
+                                        <span><i class="fa-solid fa-file-csv"></i> CSV Dataset</span>
+                                        <span><i class="fa-solid fa-shop"></i> Sales</span>
+                                    </div>
+                                    <button class="btn btn-gradient btn-full btn-load-portfolio" data-filename="retail_sales.csv">
+                                        Analyze Dataset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>
