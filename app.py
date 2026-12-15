@@ -79,8 +79,10 @@ async def list_samples():
 @app.post("/api/load-sample")
 async def load_sample(filename: str = Form(...)):
     global ACTIVE_ID
+    if os.path.basename(filename) != filename:
+        raise HTTPException(status_code=400, detail="Invalid sample filename.")
     path = os.path.join(SAMPLE_DIR, filename)
-    if not os.path.isfile(path):
+    if not os.path.isfile(path) or not filename.endswith((".csv", ".xlsx", ".json", ".tsv")):
         raise HTTPException(status_code=404, detail="Sample dataset not found.")
     
     try:
